@@ -84,7 +84,7 @@ export function formatValue(
         if (isoDate.test(value)) {
             const d = new Date(value);
             if (!isNaN(d.getTime())) {
-                return { text: d.toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }), empty: false };
+                return { text: d.toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Karachi' }), empty: false };
             }
         }
         const plain = stripHtml(value);

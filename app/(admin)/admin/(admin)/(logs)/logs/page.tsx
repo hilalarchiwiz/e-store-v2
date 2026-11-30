@@ -151,8 +151,8 @@ export default async function AuditLogsPage({
                                                 </div>
 
                                                 <div className="shrink-0 pl-13 text-sm lg:pl-0 lg:text-right">
-                                                    <p className="font-medium text-gray-800">{date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</p>
-                                                    <p className="text-xs text-gray-500">{date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })}</p>
+                                                    <p className="font-medium text-gray-800">{date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Karachi' })}</p>
+                                                    <p className="text-xs text-gray-500">{date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true, timeZone: 'Asia/Karachi' })}</p>
                                                 </div>
                                             </div>
                                         </li>

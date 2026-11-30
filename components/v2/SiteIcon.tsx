@@ -43,7 +43,7 @@ const aliases: Record<string, string> = {
 
 const outlineAliases: Record<string, string> = {
   account_balance: 'Landmark', add_location: 'MapPin', add_shopping_cart: 'ShoppingCart',
-  admin_panel_settings: 'ShieldUser', auto_mode: 'WandSparkles', cancel: 'CircleX',
+  admin_panel_settings: 'ShieldUser', auto_mode: 'WandSparkles', bolt: 'Zap', cancel: 'CircleX',
   category: 'Layers', chat_bubble: 'MessageCircle', close: 'X', badge_check: 'BadgeCheck',
   badge_dollar_sign: 'BadgeDollarSign', edit_location: 'MapPinPen', error: 'CircleAlert',
   event_note: 'CalendarDays', filter_list_off: 'ListFilterPlus', forum: 'MessagesSquare',

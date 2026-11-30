@@ -29,7 +29,7 @@ const ForgotPasswordPage = () => {
 
       const res = await requestPasswordReset({
         email,
-        redirectTo: `${window.location.origin}/v2/reset-password`,
+        redirectTo: `${window.location.origin}/reset-password`,
       });
 
       if (res.error) {
