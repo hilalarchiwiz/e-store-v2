@@ -74,7 +74,28 @@ const Header = ({ logo, highestDealDiscount }: HeaderProps) => {
   const [isSearching, setIsSearching] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [shopExpanded, setShopExpanded] = useState(false);
+  const [shopCategories, setShopCategories] = useState<
+    { id: number; name: string; slug: string | null; productCount: number }[] | null
+  >(null);
+  const [categoriesLoading, setCategoriesLoading] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
+
+  const toggleShopCategories = async () => {
+    const next = !shopExpanded;
+    setShopExpanded(next);
+    if (!next || shopCategories || categoriesLoading) return;
+    setCategoriesLoading(true);
+    try {
+      const res = await fetch("/api/storefront/categories");
+      const data = await res.json();
+      setShopCategories(Array.isArray(data?.categories) ? data.categories : []);
+    } catch {
+      setShopCategories([]);
+    } finally {
+      setCategoriesLoading(false);
+    }
+  };
   const router = useRouter();
 
   // Close mobile menu on route change
@@ -434,16 +455,47 @@ const Header = ({ logo, highestDealDiscount }: HeaderProps) => {
         <div className="px-4 py-4 border-b border-outline dark:border-outline">
           <form
             onSubmit={handleSearch}
-            className="flex items-center rounded-xl h-11 bg-surface dark:bg-surface border border-transparent focus-within:border-primary transition-all px-4 gap-3"
+            role="search"
+            className="flex items-center rounded-xl h-12 bg-surface dark:bg-surface border border-transparent focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/10 transition-all pl-4 pr-1.5 gap-2"
           >
-            <SiteIcon className="text-muted">search</SiteIcon>
+            <SiteIcon className="text-muted shrink-0">search</SiteIcon>
             <input
-              className="flex-1 border-none bg-transparent focus:ring-0 text-sm placeholder:text-muted"
+              type="search"
+              enterKeyHint="search"
+              aria-label="Search products"
+              className="flex-1 min-w-0 h-full border-none bg-transparent outline-none focus:outline-none focus:ring-0 text-sm placeholder:text-muted [&::-webkit-search-cancel-button]:hidden"
               placeholder="Search products..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                aria-label="Clear search"
+                className="shrink-0 size-7 flex items-center justify-center rounded-full text-muted hover:text-foreground hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+              >
+                <SiteIcon className="text-[13px]">close</SiteIcon>
+              </button>
+            )}
+            <button
+              type="submit"
+              aria-label="Search"
+              disabled={!searchQuery.trim()}
+              className="shrink-0 size-9 flex items-center justify-center rounded-lg bg-primary text-white shadow-md shadow-primary/30 transition-all active:scale-95 disabled:bg-transparent disabled:text-muted disabled:shadow-none disabled:opacity-0 disabled:pointer-events-none disabled:scale-75"
+            >
+              <SiteIcon className="text-[15px]">arrow_forward</SiteIcon>
+            </button>
           </form>
+          {searchQuery.trim() && (
+            <p className="mt-2 px-1 text-[11px] text-muted">
+              Press <span className="font-semibold text-foreground">Enter</span> or tap{" "}
+              <span className="inline-flex items-center justify-center size-4 rounded bg-primary text-white align-middle">
+                <SiteIcon className="text-[9px]">arrow_forward</SiteIcon>
+              </span>{" "}
+              to see results
+            </p>
+          )}
         </div>
 
         {/* Nav links */}
@@ -454,6 +506,80 @@ const Header = ({ logo, highestDealDiscount }: HeaderProps) => {
 
           {NAV_LINKS.map((link, idx) => {
             const isActive = pathname === link.href || pathname.startsWith(link.href + "/");
+            if (link.href === "/shop") {
+              return (
+                <div key={link.href} className="flex flex-col">
+                  <div
+                    style={{ transitionDelay: mobileOpen ? `${idx * 50 + 80}ms` : "0ms" }}
+                    className={`flex items-center rounded-2xl font-semibold text-sm transition-all duration-200 ${
+                      isActive
+                        ? "bg-primary text-white shadow-lg shadow-primary/30"
+                        : "text-foreground dark:text-foreground hover:bg-surface dark:hover:bg-surface"
+                    }`}
+                  >
+                    <Link
+                      href={link.href}
+                      prefetch={false}
+                      onClick={() => setMobileOpen(false)}
+                      className={`flex-1 flex items-center gap-4 pl-4 py-3.5 group ${isActive ? "" : "hover:text-primary"}`}
+                    >
+                      <SiteIcon
+                        className={`text-[20px] transition-transform duration-200 group-hover:scale-110 ${
+                          isActive ? "" : "text-primary"
+                        }`}
+                      >
+                        {link.icon}
+                      </SiteIcon>
+                      {link.label}
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={toggleShopCategories}
+                      aria-expanded={shopExpanded}
+                      aria-controls="mobile-shop-categories"
+                      aria-label={shopExpanded ? "Hide categories" : "Show categories"}
+                      className={`shrink-0 size-11 mr-1 flex items-center justify-center rounded-xl transition-colors ${
+                        isActive ? "hover:bg-white/15" : "text-gray-400 dark:text-muted hover:bg-black/5 dark:hover:bg-white/10"
+                      }`}
+                    >
+                      <SiteIcon
+                        className={`text-[16px] transition-transform duration-200 ${shopExpanded ? "rotate-90" : ""}`}
+                      >
+                        chevron_right
+                      </SiteIcon>
+                    </button>
+                  </div>
+
+                  {shopExpanded && (
+                    <div
+                      id="mobile-shop-categories"
+                      className="ml-6 mt-1 mb-1 pl-4 border-l-2 border-primary/20 flex flex-col gap-0.5"
+                    >
+                      {categoriesLoading && (
+                        <p className="px-3 py-2.5 text-xs text-muted">Loading categories…</p>
+                      )}
+                      {!categoriesLoading && shopCategories?.length === 0 && (
+                        <p className="px-3 py-2.5 text-xs text-muted">No categories found</p>
+                      )}
+                      {shopCategories?.map((cat) => (
+                        <Link
+                          key={cat.id}
+                          href={`/shop?category=${cat.slug ?? cat.id}`}
+                          prefetch={false}
+                          onClick={() => setMobileOpen(false)}
+                          className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-foreground dark:text-foreground hover:bg-surface dark:hover:bg-surface hover:text-primary transition-colors"
+                        >
+                          <span className="truncate">{cat.name}</span>
+                          <span className="shrink-0 text-[10px] font-semibold text-muted bg-surface dark:bg-white/5 rounded-full px-2 py-0.5">
+                            {cat.productCount}
+                          </span>
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            }
             return (
               <Link
                 key={link.href}
