@@ -9,6 +9,7 @@ import Button from "@/components/v2/Button";
 import ProductCard from "@/components/v2/ProductCard";
 import ReviewForm from "@/components/v2/ReviewForm";
 import ProductSpecifications from "@/components/v2/ProductSpecifications";
+import ImageLightbox from "@/components/v2/ImageLightbox";
 import { addToCart } from "@/lib/action/cart.action";
 import { useWishlist } from "@/hooks/useWishlist";
 import { toast } from "react-hot-toast";
@@ -76,6 +77,12 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
   const [customOffer, setCustomOffer] = useState("");
   const [zoomed, setZoomed] = useState(false);
   const [zoomPos, setZoomPos] = useState({ x: 50, y: 50 });
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const galleryImages =
+    product.images.length > 0
+      ? product.images
+      : ["/images/placeholder-product.jpg"];
+  const selectedIndex = Math.max(0, galleryImages.indexOf(selectedImage));
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -274,7 +281,20 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
             onMouseEnter={() => setZoomed(true)}
             onMouseLeave={() => setZoomed(false)}
             onMouseMove={handleMouseMove}
-            style={{ cursor: zoomed ? "zoom-in" : "default" }}
+            onClick={() => {
+              setZoomed(false);
+              setLightboxOpen(true);
+            }}
+            role="button"
+            tabIndex={0}
+            aria-label="Open image viewer"
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                setLightboxOpen(true);
+              }
+            }}
+            style={{ cursor: "zoom-in" }}
           >
             <img
               src={selectedImage}
@@ -291,10 +311,21 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
                 <SiteIcon className="text-[14px]">
                   zoom_in
                 </SiteIcon>
-                Hover to zoom
+                <span className="hidden lg:inline">Hover to zoom · click to expand</span>
+                <span className="lg:hidden">Tap to expand</span>
               </div>
             )}
           </div>
+          {lightboxOpen && (
+          <ImageLightbox
+            images={galleryImages}
+            initialIndex={selectedIndex}
+            alt={product.title}
+            open={lightboxOpen}
+            onClose={() => setLightboxOpen(false)}
+            onIndexChange={(i) => setSelectedImage(galleryImages[i])}
+          />
+          )}
           <div className="flex flex-wrap gap-2.5 sm:gap-4 overflow-x-auto pb-2 no-scrollbar">
             {product.images.map((img, idx) => (
               <button
